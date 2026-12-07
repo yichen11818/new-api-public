@@ -339,3 +339,53 @@ func TestImageRequestPreserveGPTImage26Fields(t *testing.T) {
 	require.NoError(t, err)
 	assert.JSONEq(t, string(raw), string(encoded))
 }
+
+func TestGeneralOpenAIRequestPromptLogprobsRoundTrip(t *testing.T) {
+	cases := []struct {
+		name   string
+		input  string
+		want   string
+		exists bool
+	}{
+		{
+			name:   "positive integer preserved",
+			input:  `{"model":"vllm-model","messages":[{"role":"user","content":"hi"}],"prompt_logprobs":1}`,
+			want:   `1`,
+			exists: true,
+		},
+		{
+			name:   "zero preserved",
+			input:  `{"model":"vllm-model","messages":[{"role":"user","content":"hi"}],"prompt_logprobs":0}`,
+			want:   `0`,
+			exists: true,
+		},
+		{
+			name:   "omitted when absent",
+			input:  `{"model":"vllm-model","messages":[{"role":"user","content":"hi"}]}`,
+			exists: false,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var req GeneralOpenAIRequest
+			if err := json.Unmarshal([]byte(tc.input), &req); err != nil {
+				t.Fatalf("unmarshal failed: %v", err)
+			}
+			out, err := json.Marshal(req)
+			if err != nil {
+				t.Fatalf("marshal failed: %v", err)
+			}
+			var decoded map[string]json.RawMessage
+			if err := json.Unmarshal(out, &decoded); err != nil {
+				t.Fatalf("decode output failed: %v", err)
+			}
+			got, ok := decoded["prompt_logprobs"]
+			if ok != tc.exists {
+				t.Fatalf("prompt_logprobs exists=%v, want %v (out=%s)", ok, tc.exists, out)
+			}
+			if tc.exists && string(got) != tc.want {
+				t.Fatalf("prompt_logprobs=%s, want %s", got, tc.want)
+			}
+		})
+	}
+}

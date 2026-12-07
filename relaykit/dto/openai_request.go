@@ -117,6 +117,7 @@ type GeneralOpenAIRequest struct {
 	RepetitionPenalty   json.RawMessage `json:"repetition_penalty,omitempty"`
 	StructuredOutputs   json.RawMessage `json:"structured_outputs,omitempty"`
 	ReturnTokenIds      json.RawMessage `json:"return_token_ids,omitempty"`
+	PromptLogprobs      json.RawMessage `json:"prompt_logprobs,omitempty"`
 	// SGLang OpenAI-compatible sampling and reasoning controls (v0.5.19).
 	// Native /generate sampling_params and server routing controls are not chat fields.
 	MinTokens            *uint           `json:"min_tokens,omitempty"`

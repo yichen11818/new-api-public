@@ -435,6 +435,7 @@ func (a *Adaptor) ConvertOpenAIRequest(c *gin.Context, info *relaycommon.RelayIn
 	if !capabilities.SupportsLogProbs {
 		request.LogProbs = nil
 		request.TopLogProbs = nil
+		request.PromptLogprobs = nil
 	}
 	if capabilities.UseDeveloperRole && len(request.Messages) > 0 && request.Messages[0].Role == "system" {
 		request.Messages[0].Role = "developer"
